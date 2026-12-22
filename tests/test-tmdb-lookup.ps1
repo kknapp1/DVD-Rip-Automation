@@ -3,8 +3,17 @@
 # Test movie lookups without needing a disc
 # ============================
 
-# TMDb API Configuration
-$TMDbApiKey = "ffdf342eacb1301940a630aec612985a"  # Replace with your actual API key
+# TMDb API Configuration: read from the repo's settings.json (gitignored), never hard-coded
+$TMDbApiKey = "YOUR_TMDB_API_KEY_HERE"
+$settingsFile = Join-Path (Split-Path $PSScriptRoot -Parent) "settings.json"
+if (Test-Path $settingsFile) {
+    try {
+        $settings = Get-Content $settingsFile -Raw | ConvertFrom-Json
+        if ($settings.TMDbApiKey) { $TMDbApiKey = $settings.TMDbApiKey }
+    } catch {
+        Write-Warning "Failed to read settings.json: $($_.Exception.Message)"
+    }
+}
 
 function Get-TMDbMovieTitle([string]$searchQuery, [int]$year) {
     if ($TMDbApiKey -eq "YOUR_TMDB_API_KEY_HERE") {
@@ -113,7 +122,7 @@ function Test-TMDbConnection {
     
     if ($TMDbApiKey -eq "YOUR_TMDB_API_KEY_HERE") {
         Write-Host "`nERROR: API key not set!" -ForegroundColor Red
-        Write-Host "Please edit this script and replace YOUR_TMDB_API_KEY_HERE with your actual TMDb API key." -ForegroundColor Yellow
+        Write-Host "Set TMDbApiKey in settings.json at the repo root (copy settings.example.json)." -ForegroundColor Yellow
         Write-Host "Get a free API key at: https://www.themoviedb.org/settings/api" -ForegroundColor Yellow
         return $false
     }
